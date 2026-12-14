@@ -1,0 +1,29 @@
+<li class="plan-item {{ 'is-done' if p.done else '' }}">
+  <div class="when">
+    <b>{{ p.day.strftime("%d") }}</b>
+    <span>Th{{ p.day.month }}</span>
+    <small>{{ p.day|weekday }}</small>
+  </div>
+  <div class="what">
+    <h3>{{ p.title }}</h3>
+    <p class="meta">
+      {% if p.time %}<span>{{ p.time }}</span>{% endif %}
+      <span>{{ p.place }}</span>
+      {% if p.left == 0 and not p.done %}<span class="badge today">Hôm nay</span>
+      {% elif p.left > 0 and not p.done %}<span class="badge">Còn {{ p.left }} ngày</span>
+      {% elif p.done %}<span class="badge ok">Đã đi</span>
+      {% else %}<span class="badge muted">Đã qua {{ -p.left }} ngày</span>{% endif %}
+    </p>
+    {% if p.address %}<p class="addr">{{ p.address }}</p>{% endif %}
+    {% if p.note %}<p class="note">{{ p.note }}</p>{% endif %}
+    <div class="row-actions">
+      <a class="link" href="{{ p.map }}" target="_blank" rel="noopener">Mở bản đồ</a>
+      <form method="post" action="{{ url_for('toggle_date', date_id=p.id) }}">
+        <button class="link" type="submit">{{ 'Đánh dấu chưa đi' if p.done else 'Đã đi rồi' }}</button>
+      </form>
+      <form method="post" action="{{ url_for('delete_date', date_id=p.id) }}" data-confirm="Xoá buổi hẹn này?">
+        <button class="link danger" type="submit">Xoá</button>
+      </form>
+    </div>
+  </div>
+</li>

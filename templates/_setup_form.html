@@ -1,0 +1,15 @@
+<form class="card setup" method="post" action="{{ url_for('setup') }}">
+  <div class="field">
+    <label for="name1">Tên của bạn</label>
+    <input id="name1" name="name1" type="text" maxlength="40" required value="{{ name1 }}" placeholder="Minh">
+  </div>
+  <div class="field">
+    <label for="name2">Tên người ấy</label>
+    <input id="name2" name="name2" type="text" maxlength="40" required value="{{ name2 }}" placeholder="Lan">
+  </div>
+  <div class="field">
+    <label for="start_date">Ngày bắt đầu yêu</label>
+    <input id="start_date" name="start_date" type="date" required max="{{ today.isoformat() }}" value="{{ start.isoformat() if start else '' }}">
+  </div>
+  <div class="actions"><button class="btn" type="submit">Lưu</button></div>
+</form>

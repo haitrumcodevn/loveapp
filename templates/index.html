@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffe4ef">
+  <title>{% if name1 and name2 %}{{ name1 }} &amp; {{ name2 }}{% else %}Chuyện của chúng mình{% endif %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#">{% if name1 and name2 %}{{ name1 }} <span>&amp;</span> {{ name2 }}{% else %}Chuyện của chúng mình{% endif %}</a>
+    <nav>
+      <a href="#ngay-yeu">Ngày yêu</a>
+      <a href="#qua-bi-mat">Quà bí mật</a>
+      <a href="#album">Album</a>
+      <a href="#hen-ho">Hẹn hò</a>
+      <a href="#thu-yeu-thuong">Thư yêu thương</a>
+      <a href="#uoc-mo">Ước mơ</a>
+      <a href="#cam-xuc">Tâm trạng</a>
+      <a href="#tro-choi">Trò chơi</a>
+    </nav>
+    <form method="post" action="{{ url_for('logout') }}" class="logout-form"><button class="link" type="submit">Khoá lại ♡</button></form>
+  </div>
+</header>
+
+<main class="wrap">
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}
+      <div class="flashes" role="status">
+        {% for cat, msg in msgs %}<p class="flash {{ cat }}">{{ msg }}</p>{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- ============================ MÓN QUÀ BÍ MẬT ============================ -->
+  <section id="qua-bi-mat" class="gift-section">
+    <div class="gift-heading"><p class="eyebrow">DÀNH RIÊNG CHO CẬU</p><h2>Một món quà nhỏ, thật nhiều yêu thương</h2><p>Tớ có điều này muốn dành tặng cậu. Sẵn sàng mở chưa?</p></div>
+    <button class="gift-box" id="open-gift" type="button" aria-expanded="false" aria-controls="gift-message"><span class="gift-bow">🎀</span><span class="gift-emoji">🎁</span><span class="gift-hint">Chạm để mở quà</span></button>
+    <article class="gift-message" id="gift-message" hidden><div class="gift-sparkle">✨ 💗 ✨</div><h3>Gửi cậu, người đặc biệt nhất</h3><p>Cảm ơn cậu vì đã xuất hiện, vì những điều giản dị mà cậu làm mỗi ngày, và vì đã cùng tớ tạo nên câu chuyện đáng yêu này.</p><p class="gift-sign">Tớ thương cậu nhiều lắm. ♡</p><p class="gift-custom">Món quà bí mật: <strong>{{ gift_message|default('Một cái ôm thật lâu và một buổi hẹn chỉ có hai chúng mình!') }}</strong></p></article>
+  </section>
+
+  <!-- ============================ ĐẾM NGÀY YÊU ============================ -->
+  <section id="ngay-yeu" class="counter">
+    {% if stats %}
+      <p class="eyebrow">✿ {{ name1 }} và {{ name2 }} đã bên nhau ✿</p>
+      <p class="big"><span class="num" id="total-days">{{ "{:,}".format(stats.total).replace(",", ".") }}</span> <span class="unit">ngày</span></p>
+      <p class="since">
+        Tính từ {{ start|weekday|lower }}, {{ start|vn_date }}
+        {%- if stats.years or stats.months %} · tức là
+          {% if stats.years %}{{ stats.years }} năm{% endif %}
+          {% if stats.months %}{{ stats.months }} tháng{% endif %}
+          {{ stats.days }} ngày
+        {%- endif %}
+      </p>
+      <p class="live" id="live" data-start="{{ start.isoformat() }}" aria-hidden="true"></p>
+
+      <div class="facts">
+        <div class="fact">
+          <h3>Kỷ niệm {{ stats.next_anniversary_years }} năm</h3>
+          <p>{{ stats.next_anniversary|weekday }}, {{ stats.next_anniversary|vn_date }}</p>
+          <strong>{% if stats.next_anniversary_left == 0 %}Chính là hôm nay{% else %}Còn {{ stats.next_anniversary_left }} ngày{% endif %}</strong>
+        </div>
+        {% if stats.upcoming_milestone %}
+        <div class="fact">
+          <h3>Cột mốc {{ stats.upcoming_milestone.n }} ngày</h3>
+          <p>{{ stats.upcoming_milestone.when|weekday }}, {{ stats.upcoming_milestone.when|vn_date }}</p>
+          <strong>Còn {{ stats.upcoming_milestone.left }} ngày</strong>
+        </div>
+        {% endif %}
+      </div>
+
+      <ul class="miles" aria-label="Các cột mốc">
+        {% for m in stats.milestones %}
+          <li class="{{ 'got' if m.reached else '' }}" title="{{ m.when|vn_date }}">
+            <b>{{ m.n }}</b><span>{{ m.when|vn_date }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <details class="edit">
+        <summary>Sửa tên hoặc ngày bắt đầu</summary>
+        {% include "_setup_form.html" %}
+      </details>
+    {% else %}
+      <p class="eyebrow">Bắt đầu thôi nào</p>
+      <h1 class="welcome">Hai bạn bắt đầu yêu nhau từ khi nào?</h1>
+      {% if start_future %}<p class="flash error">Ngày bắt đầu đã lưu đang ở tương lai, hãy nhập lại.</p>{% endif %}
+      {% include "_setup_form.html" %}
+    {% endif %}
+  </section>
+
+  <!-- ================================ ALBUM ================================ -->
+  <section id="album">
+    <div class="sec-head">
+      <h2>Album của hai đứa</h2>
+      <span class="count">{{ photos|length }} ảnh</span>
+    </div>
+
+    <form class="card upload" method="post" action="{{ url_for('upload_photos') }}" enctype="multipart/form-data">
+      <div class="field grow">
+        <label for="photos">Chọn ảnh (chọn được nhiều ảnh)</label>
+        <input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple required>
+      </div>
+      <div class="field grow">
+        <label for="caption">Lời nhắn cho ảnh <small>(không bắt buộc)</small></label>
+        <input id="caption" name="caption" type="text" maxlength="140" placeholder="Chuyến đi Đà Lạt, tháng 11">
+      </div>
+      <button class="btn" type="submit">Tải ảnh lên</button>
+    </form>
+
+    {% if photos %}
+      <ul class="gallery">
+        {% for p in photos %}
+        <li>
+          <button class="shot" type="button" data-src="{{ url_for('uploads', filename=p.filename) }}" data-cap="{{ p.caption }}">
+            <img src="{{ url_for('uploads', filename=p.filename) }}" alt="{{ p.caption or 'Ảnh của hai bạn' }}" loading="lazy">
+          </button>
+          <div class="cap">
+            <span>{{ p.caption or '' }}</span>
+            <form method="post" action="{{ url_for('delete_photo', photo_id=p.id) }}" data-confirm="Xoá ảnh này?">
+              <button class="link danger" type="submit">Xoá</button>
+            </form>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">Album còn trống. Tải tấm ảnh đầu tiên của hai bạn lên nhé.</p>
+    {% endif %}
+  </section>
+
+  <!-- =============================== HẸN HÒ =============================== -->
+  <section id="hen-ho">
+    <div class="sec-head">
+      <h2>Lịch hẹn hò</h2>
+      <span class="count">{{ upcoming|length }} buổi sắp tới</span>
+    </div>
+
+    <form class="card plan" method="post" action="{{ url_for('add_date') }}">
+      <div class="field span2">
+        <label for="title">Buổi hẹn</label>
+        <input id="title" name="title" type="text" maxlength="80" required placeholder="Xem phim, ăn tối, đi dạo hồ Tây…">
+      </div>
+      <div class="field">
+        <label for="day">Ngày</label>
+        <input id="day" name="day" type="date" required value="{{ today.isoformat() }}" min="{{ today.isoformat() }}">
+      </div>
+      <div class="field">
+        <label for="time">Giờ</label>
+        <input id="time" name="time" type="time" value="19:00">
+      </div>
+      <div class="field span2">
+        <label for="place">Địa điểm</label>
+        <input id="place" name="place" type="text" maxlength="120" required placeholder="Tên quán, rạp, công viên…">
+      </div>
+      <div class="field span2">
+        <label for="address">Địa chỉ <small>(giúp tìm trên bản đồ chính xác hơn)</small></label>
+        <input id="address" name="address" type="text" maxlength="200" placeholder="Số nhà, đường, quận, thành phố">
+      </div>
+      <div class="field span2">
+        <label for="note">Ghi chú</label>
+        <input id="note" name="note" type="text" maxlength="300" placeholder="Mang theo ô, đặt bàn trước…">
+      </div>
+      <div class="actions span2"><button class="btn" type="submit">Thêm vào lịch</button></div>
+    </form>
+
+    {% if upcoming %}
+      <ol class="plans">
+        {% for p in upcoming %}{% include "_plan.html" %}{% endfor %}
+      </ol>
+    {% else %}
+      <p class="empty">Chưa có buổi hẹn nào sắp tới. Thêm một buổi ở form phía trên.</p>
+    {% endif %}
+
+    {% if past %}
+      <details class="past">
+        <summary>Đã qua hoặc đã hoàn thành ({{ past|length }})</summary>
+        <ol class="plans">
+          {% for p in past %}{% include "_plan.html" %}{% endfor %}
+        </ol>
+      </details>
+    {% endif %}
+  </section>
+
+  <!-- ============================ HỘP THƯ YÊU THƯƠNG ============================ -->
+  <section id="thu-yeu-thuong">
+    <div class="sec-head"><h2>Hộp thư yêu thương 💌</h2><span class="count">{{ love_notes|length }} lá thư</span></div>
+    <form class="card extra-form" method="post" action="{{ url_for('add_love_note') }}">
+      <div class="field"><label for="letter-title">Tiêu đề lá thư</label><input id="letter-title" name="title" maxlength="100" required placeholder="Gửi người tớ thương nhất..."></div>
+      <div class="field"><label for="letter-body">Điều bạn muốn nhắn gửi</label><textarea id="letter-body" name="body" rows="4" maxlength="2000" required placeholder="Có những điều đôi khi ngại nói thành lời..."></textarea></div>
+      <button class="btn" type="submit">Cất lá thư 💗</button>
+    </form>
+    {% if love_notes %}<div class="memory-grid">
+      {% for n in love_notes %}<article class="memory-card"><h3>{{ n.title }}</h3><p class="memory-date">{{ n.created_at[:16].replace('T', ' · ') }}</p><p class="memory-body">{{ n.body }}</p><form method="post" action="{{ url_for('delete_love_note', note_id=n.id) }}" data-confirm="Xoá lá thư này?"><button class="link danger" type="submit">Xoá thư</button></form></article>{% endfor %}
+    </div>{% else %}<p class="empty">Những lời thương đầu tiên đang chờ được viết ở đây.</p>{% endif %}
+  </section>
+
+  <!-- ============================ ƯỚC MƠ ============================ -->
+  <section id="uoc-mo">
+    <div class="sec-head"><h2>Chiếc hộp ước mơ ✨</h2><span class="count">{{ wishes|selectattr('done')|list|length }}/{{ wishes|length }} hoàn thành</span></div>
+    <form class="card extra-form" method="post" action="{{ url_for('add_wish') }}">
+      <div class="field"><label for="wish-title">Điều hai bạn muốn làm cùng nhau</label><input id="wish-title" name="title" maxlength="120" required placeholder="Cùng ngắm bình minh ở biển..."></div>
+      <div class="field"><label for="wish-detail">Ghi chú (không bắt buộc)</label><input id="wish-detail" name="detail" maxlength="500" placeholder="Dự định vào mùa hè năm sau"></div>
+      <button class="btn" type="submit">Thêm ước mơ</button>
+    </form>
+    {% if wishes %}<ul class="wish-list">{% for w in wishes %}<li class="{{ 'wish-done' if w.done else '' }}"><div class="wish-copy"><strong>{{ '✓ ' if w.done else '♡ ' }}{{ w.title }}</strong>{% if w.detail %}<p>{{ w.detail }}</p>{% endif %}</div><div class="wish-actions"><form method="post" action="{{ url_for('toggle_wish', wish_id=w.id) }}"><button class="btn secondary" type="submit">{{ 'Làm lại' if w.done else 'Đã thực hiện' }}</button></form><form method="post" action="{{ url_for('delete_wish', wish_id=w.id) }}" data-confirm="Xoá ước mơ này?"><button class="link danger" type="submit">Xoá</button></form></div></li>{% endfor %}</ul>{% else %}<p class="empty">Hãy viết ra điều đầu tiên hai bạn muốn cùng nhau làm nhé.</p>{% endif %}
+  </section>
+
+  <!-- ============================ TÂM TRẠNG ============================ -->
+  <section id="cam-xuc">
+    <div class="sec-head"><h2>Hôm nay trái tim thế nào? 🌷</h2></div>
+    <form class="card extra-form" method="post" action="{{ url_for('add_mood') }}">
+      <div class="field"><label for="mood-person">Ai đang chia sẻ?</label><select id="mood-person" name="person" required><option value="">Chọn tên</option>{% if name1 %}<option>{{ name1 }}</option>{% endif %}{% if name2 %}<option>{{ name2 }}</option>{% endif %}<option value="Cả hai">Cả hai</option></select></div>
+      <div class="field"><label for="mood">Tâm trạng</label><select id="mood" name="mood" required><option value="">Chọn cảm xúc</option><option>🥰 Hạnh phúc</option><option>😊 Bình yên</option><option>😴 Hơi mệt</option><option>🥺 Cần được ôm</option><option>😢 Không vui</option></select></div>
+      <div class="field"><label for="mood-note">Muốn người ấy biết điều gì? (không bắt buộc)</label><input id="mood-note" name="note" maxlength="300" placeholder="Hôm nay tớ hơi mệt, muốn được nghe giọng cậu..."></div>
+      <button class="btn" type="submit">Gửi tâm trạng</button>
+    </form>
+    {% if moods %}<div class="memory-grid">{% for m in moods %}<article class="memory-card"><h3>{{ m.mood }}</h3><p><strong>{{ m.person }}</strong></p>{% if m.note %}<p class="memory-body">{{ m.note }}</p>{% endif %}<p class="memory-date">{{ m.created_at.replace('T', ' · ') }}</p></article>{% endfor %}</div>{% else %}<p class="empty">Một lời hỏi han nhỏ cũng có thể làm ngày hôm nay dịu dàng hơn.</p>{% endif %}
+  </section>
+
+  <!-- ============================ TRÒ CHƠI ============================ -->
+  <section id="tro-choi">
+    <div class="sec-head"><h2>Góc vui của hai đứa 🎲</h2></div>
+    <div class="fun-grid">
+      <article class="fun-card"><p class="eyebrow">Câu hỏi mỗi ngày</p><h3 id="daily-question">Hôm nay điều gì ở người ấy khiến bạn mỉm cười?</h3><button class="btn secondary" id="next-question" type="button">Đổi câu hỏi</button></article>
+      <article class="fun-card"><p class="eyebrow">Vòng quay hẹn hò</p><h3 id="date-result">Tối nay mình làm gì nhỉ?</h3><button class="btn" id="spin-date" type="button">🎡 Quay thử</button></article>
+      <article class="fun-card"><p class="eyebrow">Thử thách ngọt ngào</p><h3 id="challenge-result">Một thử thách nho nhỏ dành cho hai bạn.</h3><button class="btn secondary" id="next-challenge" type="button">Nhận thử thách</button></article>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">Được làm bằng tất cả sự dịu dàng ♡ · Góc nhỏ riêng tư của hai chúng mình.</footer>
+
+<dialog id="viewer">
+  <form method="dialog"><button class="close" aria-label="Đóng">Đóng</button></form>
+  <img id="viewer-img" alt="">
+  <p id="viewer-cap"></p>
+</dialog>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
